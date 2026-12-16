@@ -164,6 +164,104 @@ knowledgehub/
 └── server.js
 ```
 
+## API Endpoints
+
+All endpoints use the base URL:
+
+```text
+http://localhost:5000/api
+```
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Log in |
+
+### Questions
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/questions` | Create a question |
+| GET | `/questions` | Retrieve all questions |
+| GET | `/questions/:id` | Retrieve a question |
+| PATCH | `/questions/:id` | Update a question |
+| DELETE | `/questions/:id` | Delete a question |
+| POST | `/questions/:questionId/tags` | Attach tags |
+
+### Answers
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/questions/:questionId/answers` | Create an answer |
+| GET | `/questions/:questionId/answers` | Retrieve answers |
+| PATCH | `/questions/:questionId/answers/:answerId` | Update an answer |
+| DELETE | `/questions/:questionId/answers/:answerId` | Delete an answer |
+| PATCH | `/questions/:questionId/answers/:answerId/accept` | Accept an answer |
+
+### Comments
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/questions/:questionId/comments` | Comment on a question |
+| GET | `/questions/:questionId/comments` | Retrieve question comments |
+| POST | `/answers/:answerId/comments` | Comment on an answer |
+| GET | `/answers/:answerId/comments` | Retrieve answer comments |
+| PATCH | `/comments/:commentId` | Update a comment |
+| DELETE | `/comments/:commentId` | Delete a comment |
+
+### Voting
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/questions/:questionId/vote` | Vote on a question |
+| GET | `/questions/:questionId/votes` | Get question vote counts |
+| POST | `/answers/:answerId/vote` | Vote on an answer |
+| GET | `/answers/:answerId/votes` | Get answer vote counts |
+
+### Tags
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tags` | Create a tag (ADMIN only) |
+| GET | `/tags` | Retrieve all tags |
+| GET | `/tags/:tagId/questions` | Retrieve questions by tag |
+
+### Users
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/users/:userId` | Retrieve user profile |
+| GET | `/users/:userId/questions` | Retrieve user's questions |
+| GET | `/users/:userId/answers` | Retrieve user's answers |
+
+
+## Authentication
+
+Protected endpoints require a JWT access token.
+
+Include the token in the request header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+In Swagger UI, click **Authorize** and provide your access token.
+
+## Error Handling
+
+The API uses consistent JSON responses.
+
+Example:
+
+```json
+{
+  "success": false,
+  "message": "Question not found."
+}
+```
+
 ---
 
 ## Getting Started
