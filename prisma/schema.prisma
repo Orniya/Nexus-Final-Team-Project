@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum VoteType {
+  UPVOTE
+  DOWNVOTE
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  role          Role           @default(USER)
+  image         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  questions     Question[]
+  answers       Answer[]
+  comments      Comment[]
+  questionVotes QuestionVote[]
+  answerVotes   AnswerVote[]
+}
+
+model Question {
+  id        Int            @id @default(autoincrement())
+  title     String
+  content   String
+  authorId  Int
+  author    User           @relation(fields: [authorId], references: [id])
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  answers   Answer[]
+  comments  Comment[]
+  tags      Tag[]
+  votes     QuestionVote[]
+}
+
+model Answer {
+  id         Int     @id @default(autoincrement())
+  content    String
+  authorId   Int
+  questionId Int
+  isAccepted Boolean @default(false)
+
+  author   User     @relation(fields: [authorId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  comments  Comment[]
+  votes     AnswerVote[]
+}
+
+model Comment {
+  id         Int    @id @default(autoincrement())
+  content    String
+  authorId   Int
+  questionId Int?
+  answerId   Int?
+
+  author   User      @relation(fields: [authorId], references: [id])
+  question Question? @relation(fields: [questionId], references: [id])
+  answer   Answer?   @relation(fields: [answerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Tag {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  questions Question[]
+  createdAt DateTime   @default(now())
+}
+
+model QuestionVote {
+  id         Int      @id @default(autoincrement())
+  type       VoteType
+  userId     Int
+  questionId Int
+
+  user     User     @relation(fields: [userId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, questionId])
+}
+
+model AnswerVote {
+  id       Int      @id @default(autoincrement())
+  type     VoteType
+  userId   Int
+  answerId Int
+
+  user   User   @relation(fields: [userId], references: [id])
+  answer Answer @relation(fields: [answerId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, answerId])
+}
